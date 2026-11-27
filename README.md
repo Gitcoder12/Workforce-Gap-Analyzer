@@ -171,3 +171,9 @@ This section supplements the maintainer-authored README above. The original text
 - Comparing electrician demand and availability in Hyderabad
 - Identifying regional shortages of healthcare workers
 - Mapping skills demand against available candidates
+
+---
+
+## Repository navigation
+
+[Alphabetical file index](FILE_INDEX.md)
