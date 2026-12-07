@@ -1,5 +1,29 @@
 # Workforce Gap Analyzer
 
+<!-- BOOK-NAV-START -->
+## Contents
+
+| Chapter | Type |
+|---|---|
+| 01 · [Overview](#overview) | Chapter |
+| 02 · [Features](#features) | Chapter |
+| 03 · [How It Works](#how-it-works) | Chapter |
+| 04 · [Example](#example) | Chapter |
+| 05 · [Tech Stack](#tech-stack) | Chapter |
+| 06 · [Future Enhancements](#future-enhancements) | Chapter |
+| 07 · [Research Potential](#research-potential) | Chapter |
+| 08 · [Deployment (Render.com — free hosting)](#deployment-rendercom-free-hosting) | Chapter |
+| 09 · [Local Installation](#local-installation) | Chapter |
+| 10 · [Author](#author) | Chapter |
+| 11 · [License](#license) | Chapter |
+| 12 · [AI-maintained project notes (secondary — 2026-11-13)](#ai-maintained-project-notes-secondary-2026-11-13) | Chapter |
+| 13 · [Engineering Audit & Handover — 2026-11-17](#engineering-audit-handover-2026-11-17) | Chapter |
+| 14 · [Confirmed findings](#confirmed-findings) | Section |
+<!-- BOOK-NAV-END -->
+
+---
+
+
 A web-based system that identifies workforce shortages across different regions by analyzing job demand and availability. The platform helps users discover high-opportunity professions based on local workforce gaps.
 
 ---
@@ -172,8 +196,3 @@ This section supplements the maintainer-authored README above. The original text
 - Identifying regional shortages of healthcare workers
 - Mapping skills demand against available candidates
 
----
-
-## Repository navigation
-
-[Alphabetical file index](FILE_INDEX.md)
