@@ -310,6 +310,21 @@ function renderOfficers(officers) {
 const uploadZone = document.getElementById('uploadZone');
 const resumeFile = document.getElementById('resumeFile');
 let droppedFile = null;  // holds file from drag-and-drop
+const MAX_RESUME_BYTES = 5 * 1024 * 1024;
+const ALLOWED_RESUME_EXTENSIONS = ['.pdf', '.docx', '.txt'];
+
+function validateResumeFile(file) {
+  const extension = '.' + (file.name.split('.').pop() || '').toLowerCase();
+  if (!ALLOWED_RESUME_EXTENSIONS.includes(extension)) {
+    alert('Please choose a PDF, DOCX, or TXT file.');
+    return false;
+  }
+  if (file.size > MAX_RESUME_BYTES) {
+    alert('Resume files must be 5 MB or smaller.');
+    return false;
+  }
+  return true;
+}
 
 // Drag & drop
 ['dragenter','dragover'].forEach(e => {
@@ -320,11 +335,15 @@ let droppedFile = null;  // holds file from drag-and-drop
 });
 uploadZone.addEventListener('drop', ev => {
   const file = ev.dataTransfer.files[0];
-  if (file) { droppedFile = file; showFileName(file.name); }
+  if (file && validateResumeFile(file)) { droppedFile = file; resumeFile.value = ''; showFileName(file.name); }
 });
 
 resumeFile.addEventListener('change', () => {
-  if (resumeFile.files[0]) { droppedFile = null; showFileName(resumeFile.files[0].name); }
+  if (resumeFile.files[0]) {
+    if (!validateResumeFile(resumeFile.files[0])) { resumeFile.value = ''; return; }
+    droppedFile = null;
+    showFileName(resumeFile.files[0].name);
+  }
 });
 
 function showFileName(name) {
@@ -336,6 +355,7 @@ function analyzeResume() {
   const city = document.getElementById('resumeCity').value;
 
   if (!file) { alert('Please upload your resume first'); return; }
+  if (!validateResumeFile(file)) return;
   if (!city) { alert('Please select a city'); return; }
 
   document.getElementById('resumeLoading').classList.remove('hidden');
