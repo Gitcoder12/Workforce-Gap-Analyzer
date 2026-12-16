@@ -17,6 +17,14 @@ MAX_DOCX_MEMBERS = 1_000
 
 app.config["MAX_CONTENT_LENGTH"] = MAX_REQUEST_BYTES
 
+DEMO_DATA_STATUS = {
+    "data_status": "illustrative_demo",
+    "data_notice": (
+        "Bundled demonstration records only. Job counts, salary bands, growth "
+        "scores and rankings are not live market observations."
+    ),
+}
+
 
 @app.errorhandler(RequestEntityTooLarge)
 def handle_request_too_large(_error):
@@ -528,7 +536,7 @@ def home():
 
 @app.route('/api/cities')
 def get_cities():
-    return jsonify({'cities': sorted(JOBS_DATA.keys())})
+    return jsonify({**DEMO_DATA_STATUS, 'cities': sorted(JOBS_DATA.keys())})
 
 @app.route('/api/jobs/<city>')
 def get_jobs(city):
@@ -539,7 +547,7 @@ def get_jobs(city):
     category = request.args.get('category', 'all')
     if category != 'all':
         jobs = [j for j in jobs if category in j.get('category', [])]
-    return jsonify({'city': city, 'jobs': jobs, 'total': len(jobs)})
+    return jsonify({**DEMO_DATA_STATUS, 'city': city, 'jobs': jobs, 'total': len(jobs)})
 
 @app.route('/api/companies/<city>')
 def get_companies(city):
@@ -547,7 +555,7 @@ def get_companies(city):
     companies = COMPANIES_DATA.get(city)
     if companies is None:
         return jsonify({'error': 'City not found'}), 404
-    return jsonify({'city': city, 'companies': companies, 'total': len(companies)})
+    return jsonify({**DEMO_DATA_STATUS, 'city': city, 'companies': companies, 'total': len(companies)})
 
 @app.route('/api/startups/<city>')
 def get_startups(city):
@@ -555,7 +563,7 @@ def get_startups(city):
     startups = STARTUPS_DATA.get(city)
     if startups is None:
         return jsonify({'error': 'City not found'}), 404
-    return jsonify({'city': city, 'startups': startups, 'total': len(startups)})
+    return jsonify({**DEMO_DATA_STATUS, 'city': city, 'startups': startups, 'total': len(startups)})
 
 @app.route('/api/officers/<city>')
 def get_officers(city):
@@ -563,7 +571,7 @@ def get_officers(city):
     officers = OFFICERS_DATA.get(city)
     if officers is None:
         return jsonify({'error': 'City not found'}), 404
-    return jsonify({'city': city, 'officers': officers, 'total': len(officers)})
+    return jsonify({**DEMO_DATA_STATUS, 'city': city, 'officers': officers, 'total': len(officers)})
 
 @app.route('/api/upload-resume', methods=['POST'])
 def upload_resume():
@@ -622,7 +630,7 @@ def analyze():
         result = f"Workforce Gap Analysis for {data.title()}\n" + "="*50 + "\n"
         for j in jobs:
             result += f"\u2022 {j['role']} \u2014 {j['openings']} openings \u2014 {j['salary']}\n"
-        return jsonify({'result': result})
+        return jsonify({**DEMO_DATA_STATUS, 'result': result})
     except Exception:
         return jsonify({'result': 'An error occurred while processing the request.'}), 400
 
