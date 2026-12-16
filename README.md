@@ -1,6 +1,6 @@
 # Workforce Gap Analyzer
 
-A web-based system that identifies workforce shortages across different regions by analyzing job demand and availability. The platform helps users discover high-opportunity professions based on local workforce gaps.
+A prototype exploring regional workforce-gap analysis using static demonstration data. It is not a live labour-market intelligence service.
 
 ---
 
@@ -25,7 +25,7 @@ This enables users to identify opportunities and make informed career or busines
 ## How It Works
 
 1. User enters a location
-2. The system analyzes job demand and workforce availability
+2. The prototype evaluates its bundled demonstration dataset
 3. Outputs:
 
    * Jobs with shortages
@@ -139,36 +139,14 @@ MIT License
 
 ## AI-maintained project notes (secondary — 2026-11-13)
 
-This section supplements the maintainer-authored README above. The original text has been restored verbatim from Git-history baseline `c3d5042902e4eb62d1d7bac15543f46f686a919f`; this addendum does not replace or certify the original claims.
+This section supple## Data and validation status — 2026-12-16
 
-- The source tree, runtime data and tests are the implementation source of truth. Roadmap items, draft PRs and AI-generated descriptions are not shipped features by themselves.
-- Preserve existing maintainer-provided data. Never replace real data with synthetic or placeholder records. Clearly label and isolate test fixtures.
-- Mark unverified sources, IDs, records, metrics and external claims as unknown/unverified instead of guessing.
-- Verify setup, execution, test commands and public claims against the exact current commit before using this project in a job, research or academic application.
-- See [MODEL_AUDIT_ROUTER.md](MODEL_AUDIT_ROUTER.md) for the independent model review and merge gate.
+- Job counts, salary bands, growth scores, and example shortages are static in-code demonstration data, not live market observations.
+- Public dataset/API integration is listed as planned work; no live labour-market source or retrieval timestamp is implemented.
+- No automated test suite or CI workflow was found in the inspected branch.
+- Do not use current-looking counts or rankings for hiring, career, salary, or investment decisions until sourced data, geography, currency, retrieval dates, and validation are added.
 
----
-
-## Engineering Audit & Handover — 2026-11-17
-
-**Review scope:** default branch `main`; static inspection of `app.py`. Runtime tests were not executed.
-
-### Confirmed findings
-- `JOBS_DATA` is an in-code dataset in `app.py`, with sample roles, salary bands, opening counts, growth scores, and generic company labels such as `Various` / `Various Tech`.
-- The inspected data is not evidence of live job-market retrieval. Do not present its openings, salaries, growth scores, or rankings as current market facts.
-- `KNOWN_SKILLS` is also a static list; it is not a live skills taxonomy.
-
-### Next actions
-1. Clearly label the current records as illustrative/demo data in the UI and API.
-2. Add source, retrieval date, geography, currency, and provenance fields before presenting real market metrics.
-3. Add tests for location lookup, empty results, malformed inputs, and the resume/skills analysis routes.
-
-**Verification status:** static source inspection only; API behavior, deployment, and tests remain unverified.
-
----
-
-## Examples Used
-- Comparing electrician demand and availability in Hyderabad
+d
 - Identifying regional shortages of healthcare workers
 - Mapping skills demand against available candidates
 
