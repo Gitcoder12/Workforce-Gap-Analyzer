@@ -1,9 +1,121 @@
 from flask import Flask, request, jsonify, render_template
+from werkzeug.exceptions import RequestEntityTooLarge
+from pathlib import Path
+from zipfile import BadZipFile, ZipFile
 import os
 import io
 import re
 
 app = Flask(__name__, template_folder='.', static_folder='.', static_url_path='')
+
+MAX_RESUME_BYTES = 5 * 1024 * 1024
+MAX_REQUEST_BYTES = MAX_RESUME_BYTES + 64 * 1024
+MAX_EXTRACTED_TEXT_CHARS = 250_000
+MAX_PDF_PAGES = 20
+MAX_DOCX_UNCOMPRESSED_BYTES = 20 * 1024 * 1024
+MAX_DOCX_MEMBERS = 1_000
+
+app.config["MAX_CONTENT_LENGTH"] = MAX_REQUEST_BYTES
+
+
+@app.errorhandler(RequestEntityTooLarge)
+def handle_request_too_large(_error):
+    return jsonify({
+        "error": "Upload is too large. Resume files must be 5 MB or smaller."
+    }), 413
+
+
+def extract_resume_text(upload) -> str:
+    """Read and parse a bounded PDF, DOCX, or UTF-8 text resume."""
+    filename = upload.filename or ""
+    extension = Path(filename).suffix.lower()
+    if extension not in {".pdf", ".docx", ".txt"}:
+        raise ValueError("Unsupported file type. Upload a PDF, DOCX, or TXT file.")
+
+    file_bytes = upload.stream.read(MAX_RESUME_BYTES + 1)
+    if len(file_bytes) > MAX_RESUME_BYTES:
+        raise RequestEntityTooLarge(
+            description="Resume files must be 5 MB or smaller."
+        )
+    if not file_bytes:
+        raise ValueError("The uploaded resume is empty.")
+
+    if extension == ".pdf":
+        if not file_bytes.startswith(b"%PDF-"):
+            raise ValueError("The uploaded file is not a valid PDF.")
+        import pdfplumber
+
+        pages = []
+        character_count = 0
+        with pdfplumber.open(io.BytesIO(file_bytes)) as pdf:
+            if len(pdf.pages) > MAX_PDF_PAGES:
+                raise RequestEntityTooLarge(
+                    description=f"PDF resumes are limited to {MAX_PDF_PAGES} pages."
+                )
+            for page in pdf.pages:
+                extracted = page.extract_text() or ""
+                character_count += len(extracted)
+                if character_count > MAX_EXTRACTED_TEXT_CHARS:
+                    raise RequestEntityTooLarge(
+                        description="Extracted resume text exceeds the processing limit."
+                    )
+                if extracted:
+                    pages.append(extracted)
+        text = "\n".join(pages)
+
+    elif extension == ".docx":
+        try:
+            with ZipFile(io.BytesIO(file_bytes)) as archive:
+                members = archive.infolist()
+                if len(members) > MAX_DOCX_MEMBERS:
+                    raise RequestEntityTooLarge(
+                        description="The DOCX contains too many internal files."
+                    )
+                if sum(member.file_size for member in members) > MAX_DOCX_UNCOMPRESSED_BYTES:
+                    raise RequestEntityTooLarge(
+                        description="The expanded DOCX content exceeds the processing limit."
+                    )
+                if any(
+                    member.flag_bits & 0x1
+                    or ".." in Path(member.filename).parts
+                    for member in members
+                ):
+                    raise ValueError("The DOCX archive contains unsupported entries.")
+                names = {member.filename for member in members}
+                if "[Content_Types].xml" not in names or "word/document.xml" not in names:
+                    raise ValueError("The uploaded file is not a valid DOCX document.")
+        except BadZipFile as exc:
+            raise ValueError("The uploaded file is not a valid DOCX document.") from exc
+
+        from docx import Document
+
+        document = Document(io.BytesIO(file_bytes))
+        paragraphs = []
+        character_count = 0
+        for paragraph in document.paragraphs:
+            value = paragraph.text
+            character_count += len(value)
+            if character_count > MAX_EXTRACTED_TEXT_CHARS:
+                raise RequestEntityTooLarge(
+                    description="Extracted resume text exceeds the processing limit."
+                )
+            if value:
+                paragraphs.append(value)
+        text = "\n".join(paragraphs)
+
+    else:
+        try:
+            text = file_bytes.decode("utf-8")
+        except UnicodeDecodeError as exc:
+            raise ValueError("TXT resumes must use UTF-8 encoding.") from exc
+        if "\x00" in text:
+            raise ValueError("The uploaded TXT file contains binary data.")
+        if len(text) > MAX_EXTRACTED_TEXT_CHARS:
+            raise RequestEntityTooLarge(
+                description="Resume text exceeds the processing limit."
+            )
+
+    return text
 
 KNOWN_SKILLS = [
     'python', 'java', 'javascript', 'typescript', 'c++', 'c#', 'go', 'rust', 'ruby',
@@ -457,36 +569,30 @@ def get_officers(city):
 def upload_resume():
     if 'resume' not in request.files:
         return jsonify({'error': 'No file uploaded'}), 400
+
     file = request.files['resume']
     city = request.form.get('city', '').strip().lower()
     if not city:
         return jsonify({'error': 'Please select a city'}), 400
+
     jobs = JOBS_DATA.get(city)
     if jobs is None:
         return jsonify({'error': 'City not found'}), 404
-    filename = (file.filename or '').lower()
-    text = ''
+
     try:
-        file_bytes = file.read()
-        if filename.endswith('.pdf'):
-            import pdfplumber
-            pages = []
-            with pdfplumber.open(io.BytesIO(file_bytes)) as pdf:
-                for page in pdf.pages:
-                    extracted = page.extract_text()
-                    if extracted:
-                        pages.append(extracted)
-            text = '\n'.join(pages)
-        elif filename.endswith('.docx'):
-            from docx import Document
-            doc = Document(io.BytesIO(file_bytes))
-            text = '\n'.join(para.text for para in doc.paragraphs)
-        else:
-            text = file_bytes.decode('utf-8', errors='ignore')
+        text = extract_resume_text(file)
+    except RequestEntityTooLarge as exc:
+        return jsonify({'error': str(exc.description)}), 413
+    except (OSError, ValueError, BadZipFile, ImportError) as exc:
+        return jsonify({'error': str(exc)}), 400
     except Exception:
-        return jsonify({'error': 'Failed to parse resume. Please ensure the file is a valid PDF, DOCX, or TXT.'}), 400
+        return jsonify({
+            'error': 'Failed to parse resume. Please provide a valid PDF, DOCX, or UTF-8 TXT file.'
+        }), 400
+
     if not text.strip():
         return jsonify({'error': 'Could not extract text from resume'}), 400
+
     resume_skills = extract_skills_from_text(text)
     resume_years = extract_years_experience(text)
     scored = []
@@ -496,6 +602,8 @@ def upload_resume():
     scored.sort(key=lambda x: x['overall_score'], reverse=True)
     return jsonify({
         'city': city,
+        'data_status': 'illustrative_demo',
+        'data_notice': 'Job and salary records are bundled demonstration data, not live market observations.',
         'extracted_skills': resume_skills,
         'experience_years': resume_years,
         'recommendations': scored[:10],
