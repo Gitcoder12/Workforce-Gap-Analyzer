@@ -15,7 +15,7 @@
         <span class="logo-icon">&#127760;</span>
         <div>
           <h1>Workforce Gap Analyzer</h1>
-          <p class="tagline">Real-time Intelligence for Career &amp; Hiring Decisions</p>
+          <p class="tagline">Workforce Exploration · Illustrative Data Only</p>
         </div>
       </div>
       <div class="city-selector">
@@ -35,6 +35,13 @@
       </div>
     </div>
   </header>
+
+  <aside class="data-notice" role="note" aria-label="Demonstration data notice">
+    <strong>Illustrative demo dataset</strong>
+    Job openings, salary bands, growth scores, company records and rankings are bundled examples,
+    not live market observations or verified vacancies. Do not use these figures for career,
+    hiring or financial decisions.
+  </aside>
 
   <!-- TABS -->
   <nav class="tab-nav" id="tabNav">
@@ -61,32 +68,32 @@
 
     <!-- PANELS -->
     <div id="panel-high_demand" class="panel active">
-      <div class="panel-header"><span class="panel-icon">&#128293;</span><div><h2>High Demand Jobs</h2><p>Roles with 200+ openings &mdash; hire immediately</p></div></div>
+      <div class="panel-header"><span class="panel-icon">&#128293;</span><div><h2>High Demand Jobs</h2><p>Example roles labelled high demand in the bundled sample — not verified openings</p></div></div>
       <div class="cards-grid" id="cards-high_demand"></div>
     </div>
 
     <div id="panel-high_pay" class="panel">
-      <div class="panel-header"><span class="panel-icon">&#128176;</span><div><h2>High Pay Jobs</h2><p>Top salary ranges in the market</p></div></div>
+      <div class="panel-header"><span class="panel-icon">&#128176;</span><div><h2>High Pay Jobs</h2><p>Salary ranges shown in the bundled demonstration dataset</p></div></div>
       <div class="cards-grid" id="cards-high_pay"></div>
     </div>
 
     <div id="panel-best" class="panel">
-      <div class="panel-header"><span class="panel-icon">&#11088;</span><div><h2>Best Jobs</h2><p>Highest overall score: salary + demand + growth</p></div></div>
+      <div class="panel-header"><span class="panel-icon">&#11088;</span><div><h2>Best Jobs</h2><p>Highest prototype scores from illustrative salary, demand and growth fields</p></div></div>
       <div class="cards-grid" id="cards-best"></div>
     </div>
 
     <div id="panel-risky" class="panel">
-      <div class="panel-header warn-header"><span class="panel-icon">&#9888;</span><div><h2>Risky Jobs</h2><p>Low demand, declining sectors &mdash; plan carefully</p></div></div>
+      <div class="panel-header warn-header"><span class="panel-icon">&#9888;</span><div><h2>Risky Jobs</h2><p>Low scores in the sample dataset; no verified decline data is connected</p></div></div>
       <div class="cards-grid" id="cards-risky"></div>
     </div>
 
     <div id="panel-emergency" class="panel">
-      <div class="panel-header danger-header"><span class="panel-icon">&#128680;</span><div><h2>Emergency Jobs</h2><p>Critical shortages &mdash; urgent hiring needed</p></div></div>
+      <div class="panel-header danger-header"><span class="panel-icon">&#128680;</span><div><h2>Emergency Jobs</h2><p>Sample category only — no verified shortage or urgent hiring signal</p></div></div>
       <div class="cards-grid" id="cards-emergency"></div>
     </div>
 
     <div id="panel-new" class="panel">
-      <div class="panel-header"><span class="panel-icon">&#127381;</span><div><h2>New Jobs</h2><p>Recently opened positions &mdash; apply first</p></div></div>
+      <div class="panel-header"><span class="panel-icon">&#127381;</span><div><h2>New Jobs</h2><p>Sample records only — posting dates are not live vacancies</p></div></div>
       <div class="cards-grid" id="cards-new"></div>
     </div>
 
@@ -115,6 +122,7 @@
           <div class="upload-content" onclick="document.getElementById('resumeFile').click()">
             <div class="upload-icon">&#128196;</div>
             <h3>Drag &amp; Drop your Resume</h3>
+            <p>PDF, DOCX or TXT · Maximum file size: 5 MB</p>
             <p>or click to browse &mdash; PDF, DOCX, TXT supported</p>
             <div class="file-info" id="fileInfo"></div>
           </div>
