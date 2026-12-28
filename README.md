@@ -174,6 +174,19 @@ This section supplements the maintainer-authored README above. The original text
 
 ---
 
+## Tests & Experiments
+
+Verified locally on Python 3.12 (`2026-12-28`):
+
+| Check | Exact Command | Verified Result |
+|---|---|---|
+| Compile check | `python -m compileall -q app.py tests` | **Passed** |
+| Scoring & Flask API suite | `PYTHONPATH=. pytest -q` | **5 passed, 0 failed** (0.17s) |
+
+Covers regex skill & experience extraction, weighted job-match scoring bounds, `/api/cities`, `/api/jobs|companies|startups|officers/<city>`, TXT resume upload validation & ranking, and `/analyze`.
+
+---
+
 ## Repository navigation
 
 [Alphabetical file index](FILE_INDEX.md)
